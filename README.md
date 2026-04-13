@@ -1,6 +1,13 @@
 # ntfy-monitoring-stack
 
-Self-hosted server monitoring with push notifications. No cloud, no subscription, no tracking.
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+[![Alerts](https://img.shields.io/badge/alerts-36-blue.svg)](#what-you-get)
+[![Scripts](https://img.shields.io/badge/scripts-29-orange.svg)](#alert-levels)
+[![Bash](https://img.shields.io/badge/made%20with-bash-1f425f.svg)](https://www.gnu.org/software/bash/)
+
+**Self-hosted server monitoring with push notifications.** No cloud, no subscription, no tracking.
+
+> Know when your server needs you. Sleep when it doesn't.
 
 Deploy 36 alert integrations on any Linux server in 5 minutes. Get push notifications on your phone when something needs attention — and silence when everything is fine.
 
