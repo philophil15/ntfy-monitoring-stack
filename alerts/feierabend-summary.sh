@@ -11,9 +11,9 @@ today=$(date +%Y-%m-%d)
 
 echo "[feierabend-summary] $(date '+%Y-%m-%d %H:%M:%S') — Erstelle Feierabend-Summary"
 
-# 1. Kontaktanfragen heute (CONTACT:OK in docker logs testzimmer-app-1)
+# 1. Kontaktanfragen heute (CONTACT:OK in docker logs app-container-1 # CUSTOMIZE)
 contact_count=0
-contact_count=$(docker logs testzimmer-app-1 --since "${today}T00:00:00" 2>&1 | grep -c 'CONTACT:OK' || true)
+contact_count=$(docker logs app-container-1 # CUSTOMIZE --since "${today}T00:00:00" 2>&1 | grep -c 'CONTACT:OK' || true)
 contact_count=${contact_count:-0}
 
 # 2. Umami Besucher heute

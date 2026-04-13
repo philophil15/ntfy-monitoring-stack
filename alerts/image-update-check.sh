@@ -18,7 +18,7 @@ esac
 
 # Explizit überspringen: locally built images (haben kein remote), dangerous images
 SKIP_IMAGES=(
-  "testzimmer-app"
+  "your-app"
   "letushelp-website-app"
   "fourxl-payload-prod-payload"
   "greenspot-app"

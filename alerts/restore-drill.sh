@@ -6,10 +6,10 @@
 # Ziel: beweisen, dass restic Backups wirklich funktionieren, und nicht unbemerkt
 # korrupt sind. Testet NICHT alle Daten (würde zu lang dauern), sondern 4 Kanarienvögel:
 #
-# 1. /etc/nginx/sites-available/testzimmer.de       (vhost config)
-# 2. /etc/fail2ban/jail.d/testzimmer.local          (security config)
+# 1. /etc/nginx/sites-available/your-domain.conf       (vhost config)
+# 2. /etc/fail2ban/jail.d/custom.local          (security config)
 # 3. /opt/backup/backup.sh                           (self-backup verification)
-# 4. /var/backups/dumps/mongo-testzimmer-mongo-1.archive.gz  (DB dump)
+# 4. /var/backups/dumps/mongo-your-app-1.archive.gz  (DB dump)
 #
 # Ablauf:
 # 1. restore diese 4 Files aus latest Snapshot nach /tmp/restore-drill
@@ -36,8 +36,8 @@ start_epoch=$(date +%s)
 
 # Kanarienvögel
 CANARIES=(
-  "/etc/nginx/sites-available/testzimmer.de"
-  "/etc/fail2ban/jail.d/testzimmer.local"
+  "/etc/nginx/sites-available/your-domain.conf"
+  "/etc/fail2ban/jail.d/custom.local"
   "/opt/backup/backup.sh"
 )
 

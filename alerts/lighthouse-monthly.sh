@@ -2,7 +2,7 @@
 #
 # /opt/alerts/lighthouse-monthly.sh
 # Cron 1. des Monats 06:00 (nach Restore-Drill um 05:00).
-# Führt Lighthouse gegen testzimmer.de/de aus, speichert Score-History,
+# Führt Lighthouse gegen example.com/de aus, speichert Score-History,
 # warnt bei Degradation.
 
 set -uo pipefail
@@ -14,7 +14,7 @@ touch "$STATE_FILE"
 
 host=$(hostname)
 today=$(date +%Y-%m-%d)
-url="https://testzimmer.de/de"
+url="https://example.com"
 
 # Run lighthouse via container
 json_file="/tmp/lh-monthly-${today}.json"

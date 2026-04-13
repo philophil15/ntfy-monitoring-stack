@@ -21,7 +21,8 @@ notify() {
   local NTFY_URL NTFY_USER NTFY_PASSWORD
   local NTFY_TOPIC_CRITICAL NTFY_TOPIC_WARNING NTFY_TOPIC_INFO
   local NTFY_FALLBACK_URL NTFY_FALLBACK_TOPIC
-  set -a; source /etc/ntfy.env; set +a
+  # Source WITHOUT set -a: variables stay local, not exported to child processes (H2 fix)
+  source /etc/ntfy.env
 
   local topic prio_num
   case "$priority" in

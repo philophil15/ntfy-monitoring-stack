@@ -25,18 +25,25 @@ warn() { echo -e "${YELLOW}  ⚠${NC} $*"; }
 err()  { echo -e "${RED}  ✗${NC} $*" >&2; }
 step() { echo -e "\n${CYAN}${BOLD}$*${NC}"; }
 
-# Parse CLI args
-DOMAIN="" LEVEL="" ADMIN_USER="" ADMIN_PW=""
+# Parse CLI args (C2: --password removed — never pass secrets via CLI, visible in ps)
+DOMAIN="" LEVEL="" ADMIN_USER=""
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --domain) DOMAIN="$2"; shift 2 ;;
     --level) LEVEL="$2"; shift 2 ;;
     --admin) ADMIN_USER="$2"; shift 2 ;;
-    --password) ADMIN_PW="$2"; shift 2 ;;
-    --help|-h) echo "Usage: ./setup.sh [--domain DOMAIN] [--level minimal|standard|full] [--admin USER] [--password PW]"; exit 0 ;;
+    --help|-h) echo "Usage: ./setup.sh [--domain DOMAIN] [--level minimal|standard|full] [--admin USER]"; exit 0 ;;
     *) err "Unknown option: $1"; exit 1 ;;
   esac
 done
+
+# Input validation (C1: prevent injection via domain/username)
+validate_domain() {
+  [[ "$1" =~ ^[a-zA-Z0-9]([a-zA-Z0-9.-]*[a-zA-Z0-9])?$ ]] || { err "Invalid domain: only letters, numbers, dots, hyphens"; exit 1; }
+}
+validate_username() {
+  [[ "$1" =~ ^[a-zA-Z0-9_-]+$ ]] || { err "Invalid username: only letters, numbers, underscores, hyphens"; exit 1; }
+}
 
 echo -e "${BOLD}"
 echo "╔══════════════════════════════════════════════╗"
@@ -77,6 +84,7 @@ if [[ -z "$DOMAIN" ]]; then
   err "Domain is required"
   exit 1
 fi
+validate_domain "$DOMAIN"
 log "Domain: $DOMAIN"
 
 # --- Step 2: ntfy Container ---
@@ -141,10 +149,10 @@ if [[ -z "$ADMIN_USER" ]]; then
   read -rp "  Admin username: " ADMIN_USER
 fi
 
-if [[ -z "$ADMIN_PW" ]]; then
-  read -rsp "  Admin password: " ADMIN_PW
-  echo
-fi
+validate_username "$ADMIN_USER"
+
+read -rsp "  Admin password: " ADMIN_PW
+echo
 
 docker exec -i ntfy ntfy user add --role=admin "$ADMIN_USER" <<< "$ADMIN_PW
 $ADMIN_PW" 2>&1 | tail -1
@@ -213,7 +221,7 @@ log "$installed scripts installed to /opt/alerts/"
 # Credentials
 FALLBACK_TOPIC="alert-$(openssl rand -hex 12)"
 
-cat > /etc/ntfy.env <<ENV
+(umask 077 && cat > /etc/ntfy.env <<ENV
 NTFY_URL=https://${DOMAIN}
 NTFY_USER=server-bot
 NTFY_PASSWORD=${BOT_PW}
@@ -223,12 +231,24 @@ NTFY_TOPIC_INFO=server-info
 NTFY_FALLBACK_URL=https://ntfy.sh
 NTFY_FALLBACK_TOPIC=${FALLBACK_TOPIC}
 ENV
-chmod 600 /etc/ntfy.env
-log "/etc/ntfy.env created (chmod 600)"
+)
+log "/etc/ntfy.env created (mode 600, root only)"
 
 # Cron
 cp "$SCRIPT_DIR/cron/host-alerts" /etc/cron.d/host-alerts 2>/dev/null || warn "Cron template not found"
 log "Cron jobs registered"
+
+# Logrotate (M6)
+cat > /etc/logrotate.d/host-alerts <<'LOGROTATE'
+/var/log/host-alerts.log {
+    weekly
+    rotate 4
+    compress
+    missingok
+    notifempty
+}
+LOGROTATE
+log "Logrotate configured"
 
 # SSH whitelist
 if [[ ! -f /etc/ssh-ip-whitelist ]]; then
@@ -269,8 +289,10 @@ echo "║                                              ║"
 echo "╚══════════════════════════════════════════════╝"
 echo -e "${NC}"
 
-echo -e "${YELLOW}SAVE THESE CREDENTIALS:${NC}"
+echo -e "${YELLOW}CREDENTIALS:${NC}"
 echo "  Admin password:  (what you entered)"
-echo "  Bot password:    ${BOT_PW}"
-echo "  Fallback topic:  ${FALLBACK_TOPIC}"
+echo "  Bot password:    saved to /etc/ntfy.env (chmod 600, root only)"
+echo "  Fallback topic:  saved to /etc/ntfy.env"
+echo
+echo "  To view: sudo cat /etc/ntfy.env"
 echo

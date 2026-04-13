@@ -95,6 +95,20 @@ Everything in Standard, plus:
 - A domain with DNS pointing to your server
 - nginx, Caddy, or Traefik as reverse proxy
 
+## Important: iOS/Android push notifications
+
+Self-hosted ntfy requires `upstream-base-url: "https://ntfy.sh"` in `server.yml` for **background push delivery** on iOS and Android. Without this line:
+
+- Notifications only arrive when the ntfy app is **open in the foreground**
+- Background/locked-screen pushes **silently fail**
+- No error message — it just doesn't work
+
+The setup wizard configures this automatically. If you edit `server.yml` manually, **do not remove this line**.
+
+After changing `upstream-base-url`, all phones must **delete and re-subscribe** to their topics for the new upstream registration to take effect.
+
+How it works: your self-hosted ntfy sends a lightweight ping to `ntfy.sh`, which triggers Apple APNs / Google FCM to wake up the app. The actual message content stays on your server — `ntfy.sh` only sees a hash, not your data.
+
 ## How it works
 
 ```
@@ -194,6 +208,8 @@ Known IPs that don't trigger alerts, one per line:
 Unknown IPs get an immediate warning push. All logins appear in the 22:00 daily digest.
 
 ## Security
+
+**Always review `setup.sh` before running it as root.** This applies to any software you install from the internet.
 
 - All credentials stored in `/etc/ntfy.env` (root-only, chmod 600)
 - ntfy runs with `auth-default-access: deny-all` — no anonymous access

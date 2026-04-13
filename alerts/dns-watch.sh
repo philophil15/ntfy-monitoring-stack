@@ -14,9 +14,9 @@ STATE_FILE="/var/lib/host-alerts/dns-state"
 STATE_DETAIL="/var/lib/host-alerts/dns-state-detail"
 mkdir -p "$(dirname "$STATE_FILE")"
 
-DOMAINS=(testzimmer.de www.testzimmer.de zeit.testzimmer.de status.testzimmer.de
-         analytics.testzimmer.de server.testzimmer.de ntfy.testzimmer.de
-         letushelpev.org admin.letushelpev.org xl4you.de getgreenspot.de)
+DOMAINS=(example.com www.example.com
+         # Add your domains here
+         )
 
 host=$(hostname)
 current_detail=""

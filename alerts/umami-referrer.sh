@@ -25,7 +25,7 @@ SELECT
 FROM website_event
 WHERE referrer_domain IS NOT NULL
   AND referrer_domain != ''
-  AND referrer_domain NOT LIKE '%testzimmer%'
+  AND referrer_domain NOT LIKE '%your-domain%'
   AND referrer_domain NOT LIKE '%localhost%'
   AND created_at >= NOW() - INTERVAL '30 minutes'
 GROUP BY referrer_domain
@@ -58,7 +58,7 @@ while IFS='|' read -r domain visitor_count; do
   fi
 
   notify info "Neuer Referrer: $domain" \
-    "Neuer Referrer → testzimmer.de"$'\n'"Domain: $domain"$'\n'"Besucher: ${v_str} (letzte 30 Min)"$'\n'"Host: $host" \
+    "Neuer Referrer → your-domain.de"$'\n'"Domain: $domain"$'\n'"Besucher: ${v_str} (letzte 30 Min)"$'\n'"Host: $host" \
     "link,tada" 2>/dev/null || true
 
   # Domain zur Known-Liste hinzufügen
