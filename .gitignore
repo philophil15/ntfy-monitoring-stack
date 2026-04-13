@@ -1,0 +1,15 @@
+# Credentials
+*.env
+!*.env.example
+
+# State files
+/var/
+*.lock
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/

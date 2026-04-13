@@ -1,0 +1,25 @@
+# ntfy server config — /opt/ntfy/etc/server.yml
+# Docs: https://docs.ntfy.sh/config/
+
+base-url: "https://ntfy.testzimmer.de"
+listen-http: ":80"
+behind-proxy: true
+
+# Persistente Daten (Cache + Auth) im Container unter /var/lib/ntfy
+cache-file: "/var/lib/ntfy/cache.db"
+cache-duration: "24h"
+auth-file: "/var/lib/ntfy/user.db"
+auth-default-access: "deny-all"
+
+# Attachment-Limit
+attachment-cache-dir: "/var/lib/ntfy/attachments"
+attachment-total-size-limit: "500M"
+attachment-file-size-limit: "15M"
+
+# Web app + Operations
+enable-signup: false
+enable-login: true
+enable-reservations: false
+visitor-request-limit-burst: 60
+visitor-message-daily-limit: 1000
+upstream-base-url: "https://ntfy.sh"

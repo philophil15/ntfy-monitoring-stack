@@ -1,0 +1,81 @@
+# /etc/cron.d/host-alerts — Host-Alerting via ntfy
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+# Container-Event-Monitor (running → exited/oom/restart-loop) jede Minute
+* * * * * root /opt/alerts/event-monitor.sh >> /var/log/host-alerts.log 2>&1
+
+# Disk-Space alle 10 Minuten
+*/10 * * * * root /opt/alerts/disk-monitor.sh >> /var/log/host-alerts.log 2>&1
+
+# Daily Health Digest jeden Tag um 09:00
+0 9 * * * root /opt/alerts/daily-health.sh >> /var/log/host-alerts.log 2>&1
+
+# Port-Audit täglich um 09:05
+5 9 * * * root /opt/alerts/port-audit.sh >> /var/log/host-alerts.log 2>&1
+
+# nginx 5xx spike monitor alle 5 Min
+*/5 * * * * root /opt/alerts/nginx-error-monitor.sh >> /var/log/host-alerts.log 2>&1
+
+# Wochen-Digest: Sonntag 18:00
+0 18 * * 0 root /opt/alerts/weekly-digest.sh >> /var/log/host-alerts.log 2>&1
+
+# Restore-Drill: monatlich, 1. des Monats 05:00 (eine Stunde nach Backup)
+0 5 1 * * root /opt/alerts/restore-drill.sh >> /var/log/host-alerts.log 2>&1
+
+# Image Update Check: Montag 03:00 (leise, sendet nur Info wenn Updates verfügbar)
+0 3 * * 1 root /opt/alerts/image-update-check.sh >> /var/log/host-alerts.log 2>&1
+
+# Resource Monitor (Load/Swap/OOM) alle 2 Min
+*/2 * * * * root /opt/alerts/resource-monitor.sh >> /var/log/host-alerts.log 2>&1
+
+# authorized_keys Watch stündlich
+0 * * * * root /opt/alerts/authkeys-watch.sh >> /var/log/host-alerts.log 2>&1
+
+# Umami Besucher-Count täglich 21:00
+0 21 * * * root /opt/alerts/umami-daily.sh >> /var/log/host-alerts.log 2>&1
+
+# Domain-Expiry Check wöchentlich Mittwoch 10:00
+0 10 * * 3 root /opt/alerts/domain-expiry.sh >> /var/log/host-alerts.log 2>&1
+
+# DNS-Watch täglich 09:10
+10 9 * * * root /opt/alerts/dns-watch.sh >> /var/log/host-alerts.log 2>&1
+
+# SSH Login Daily Digest 22:00
+0 22 * * * root /opt/alerts/ssh-daily-digest.sh >> /var/log/host-alerts.log 2>&1
+
+# Kimai Wochen-Stunden: Freitag 18:00
+0 18 * * 5 root /opt/alerts/kimai-weekly.sh >> /var/log/host-alerts.log 2>&1
+
+# Lighthouse Monthly Scan: 1. des Monats 06:00
+0 6 1 * * root /opt/alerts/lighthouse-monthly.sh >> /var/log/host-alerts.log 2>&1
+
+# Erster Besucher des Tages: alle 15 Min zwischen 06:00-10:00
+*/15 6-10 * * * root /opt/alerts/first-visitor.sh >> /var/log/host-alerts.log 2>&1
+
+# fail2ban Spike-Monitor (>50 Bans/h = Angriff) alle 5 Min
+*/5 * * * * root /opt/alerts/f2b-spike-monitor.sh >> /var/log/host-alerts.log 2>&1
+
+# Umami Alerts (Null-Traffic, Lead-Detection, Traffic-Spike) alle 15 Min
+*/15 * * * * root /opt/alerts/umami-alerts.sh >> /var/log/host-alerts.log 2>&1
+
+# Docker Cleanup: Samstag 03:30 (nach Image-Update-Check Montag, vor Backup 04:30)
+30 3 * * 6 root docker builder prune -af >> /var/log/host-alerts.log 2>&1 && docker image prune -af >> /var/log/host-alerts.log 2>&1 && journalctl --vacuum-size=500M >> /var/log/host-alerts.log 2>&1
+
+# ── Neue Scripts (2026-04-13) ──────────────────────────────────────────────
+
+# Dead Man's Switch: täglich 10:00 — prüft ob Cron-Jobs in den letzten 26h liefen
+0 10 * * * root /opt/alerts/dead-man-switch.sh >> /var/log/host-alerts.log 2>&1
+
+# Feierabend-Summary: täglich 18:00
+0 18 * * * root /opt/alerts/feierabend-summary.sh >> /var/log/host-alerts.log 2>&1
+
+# Umami Referrer Check: alle 30 Min
+*/30 * * * * root /opt/alerts/umami-referrer.sh >> /var/log/host-alerts.log 2>&1
+
+# Conversion Funnel: Sonntag 17:00
+0 17 * * 0 root /opt/alerts/conversion-funnel.sh >> /var/log/host-alerts.log 2>&1
+
+# Weekend Mode: Freitag 20:00 (start) + Montag 08:00 (end)
+0 20 * * 5 root /opt/alerts/weekend-mode.sh start >> /var/log/host-alerts.log 2>&1
+0 8 * * 1 root /opt/alerts/weekend-mode.sh end >> /var/log/host-alerts.log 2>&1
