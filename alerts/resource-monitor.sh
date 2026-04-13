@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+exec 9>/var/lib/host-alerts/resource-monitor.lock
+flock -n 9 || exit 0
 #
 # /opt/alerts/resource-monitor.sh
 # Cron alle 2 Minuten — prüft Load, Swap, OOM-Killer Events.

@@ -6,7 +6,10 @@
 set -uo pipefail
 source /opt/alerts/lib/notify.sh 2>/dev/null || exit 0
 
-DOMAINS=(example.com # Add your domains)
+DOMAINS=(
+  example.com
+  # Add your domains here
+)
 WARN_DAYS=30
 CRIT_DAYS=14
 

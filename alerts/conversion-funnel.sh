@@ -41,7 +41,7 @@ kontakt_sessions=${kontakt_sessions:-0}
 
 # 3. Kontaktanfragen diese Woche (CONTACT:OK in docker logs)
 contact_count=0
-contact_count=$(docker logs app-container-1 # CUSTOMIZE: your app container name --since "${week_ago}T00:00:00" 2>&1 | grep -c 'CONTACT:OK' || true)
+contact_count=$(docker logs app-container-1 --since "${week_ago}T00:00:00" 2>&1 | grep -c 'CONTACT:OK' || true)
 contact_count=${contact_count:-0}
 
 # Conversion Rate berechnen (Anfragen / Leistungen-Besucher)

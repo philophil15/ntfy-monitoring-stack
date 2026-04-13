@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+exec 9>/var/lib/host-alerts/nginx-error-monitor.lock
+flock -n 9 || exit 0
 #
 # /opt/alerts/nginx-error-monitor.sh
 # Cron alle 5 Minuten — zählt 5xx-Responses der letzten 10 Minuten im nginx access.log

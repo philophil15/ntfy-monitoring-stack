@@ -253,6 +253,7 @@ log "Logrotate configured"
 # SSH whitelist
 if [[ ! -f /etc/ssh-ip-whitelist ]]; then
   echo "# Known IPs — one per line. Logins from other IPs trigger alerts." > /etc/ssh-ip-whitelist
+  chmod 600 /etc/ssh-ip-whitelist
   log "/etc/ssh-ip-whitelist created (empty — add your IPs)"
 fi
 
