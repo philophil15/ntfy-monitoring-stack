@@ -1,0 +1,82 @@
+name: Lint
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  shellcheck:
+    name: ShellCheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install ShellCheck
+        run: sudo apt-get install -y shellcheck
+
+      - name: Lint all scripts
+        run: |
+          echo "=== Syntax check (bash -n) ==="
+          fails=0
+          for f in alerts/*.sh alerts/lib/*.sh setup.sh uninstall.sh; do
+            if ! bash -n "$f" 2>&1; then
+              echo "FAIL: $f"
+              fails=$((fails+1))
+            fi
+          done
+          echo "$fails syntax errors"
+          [ "$fails" -eq 0 ] || exit 1
+
+          echo
+          echo "=== ShellCheck ==="
+          shellcheck -s bash -S warning \
+            -e SC2034,SC2155,SC2086 \
+            alerts/*.sh alerts/lib/*.sh setup.sh uninstall.sh || true
+          # SC2034: unused variables (false positives from sourced scripts)
+          # SC2155: declare and assign separately (style preference)
+          # SC2086: double-quote to prevent globbing (many intentional uses)
+
+  file-check:
+    name: File integrity
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check all scripts are executable
+        run: |
+          fails=0
+          for f in alerts/*.sh alerts/lib/*.sh setup.sh uninstall.sh; do
+            if [[ ! -x "$f" ]]; then
+              echo "NOT EXECUTABLE: $f"
+              fails=$((fails+1))
+            fi
+          done
+          echo "$fails permission errors"
+          [ "$fails" -eq 0 ] || exit 1
+
+      - name: Check no hardcoded credentials
+        run: |
+          if grep -rEn '(password|secret|token)\s*=\s*[A-Za-z0-9]{16,}' \
+            alerts/ config/ setup.sh --include='*.sh' --include='*.yml' | \
+            grep -v 'CHANGE_ME\|example\|MYSQL_ROOT_PASSWORD\|PAYLOAD_SECRET\|RESTIC_PASSWORD\|NTFY_PASSWORD'; then
+            echo "POSSIBLE HARDCODED CREDENTIALS FOUND"
+            exit 1
+          fi
+          echo "No hardcoded credentials found"
+
+      - name: Check no testzimmer references
+        run: |
+          if grep -rn 'testzimmer' alerts/ config/ setup.sh uninstall.sh 2>/dev/null | grep -v 'Testzimmer GbR'; then
+            echo "HARDCODED DOMAIN REFERENCES FOUND — use placeholders"
+            exit 1
+          fi
+          echo "No hardcoded domain references"
+
+      - name: Count scripts
+        run: |
+          total=$(ls alerts/*.sh | wc -l)
+          echo "Alert scripts: $total"
+          echo "Library: $(ls alerts/lib/*.sh | wc -l)"
+          echo "Setup: setup.sh + uninstall.sh"
